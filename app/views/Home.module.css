@@ -218,8 +218,6 @@
 .promotion a:hover { transform: translateY(-2px); box-shadow: 0 14px 30px #5f303752; }
 .promotion a:focus-visible { outline: 2px solid #713946; outline-offset: 4px; }
 .promotionTerms { display: block; max-width: 620px; margin-top: 13px; color: #796762; font-size: 10px; line-height: 1.55; }
-.promotionSparkle { position: absolute; top: 20px; right: 28px; color: #b68a32; font-size: 22px; }
-.promotionStars { position: absolute; right: 8%; bottom: 16%; width: 42px; height: 42px; color: #a65f70; opacity: .22; }
 .promotionInlineCard { max-width: 860px; }
 .promotionInlineFooter { display: flex; align-items: center; gap: 20px; }
 .promotionInlineFooter .promotionPrice { flex: 0 0 auto; }
@@ -399,56 +397,4 @@
   .explore {
     transition: none;
   }
-}
-
-.promotionBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
-  overflow-y: auto;
-  background: #372725bd;
-  backdrop-filter: blur(8px);
-}
-.promotionModalCard {
-  width: min(100%, 660px);
-  max-height: calc(100svh - 36px);
-  margin: 0;
-  overflow-y: auto;
-}
-.promotionClose {
-  position: absolute;
-  z-index: 5;
-  top: 16px;
-  right: 16px;
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid #e4c77a8c;
-  border-radius: 50%;
-  color: #fffaf5;
-  background: #713946e8;
-  box-shadow: 0 7px 18px #4b282d52;
-  cursor: pointer;
-  transition: transform 180ms ease, background 180ms ease;
-}
-.promotionClose:hover { transform: scale(1.06); background: #572c36; }
-.promotionClose:focus-visible { outline: 2px solid #fff6df; outline-offset: 3px; }
-
-@media (max-width: 640px) {
-  .promotionModalCard {
-    width: 100%;
-    margin: 0;
-    padding: 30px 20px 25px;
-  }
-  .promotionModalCard .promotionIcon { margin-top: 9px; }
-  .promotionClose { top: 12px; right: 12px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .promotionClose { transition: none; }
-  .promotionClose:hover { transform: none; }
 }
