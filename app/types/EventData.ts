@@ -89,6 +89,7 @@ export interface LocationInfo {
   event?: string;
   reception?: string;
   receptionMapUrl?: string;
+  receptionDirections?: string;
   place?: string;
 }
 
@@ -120,6 +121,7 @@ export interface FamilyInfo {
 }
 
 export interface DesignInfo {
+  motif?: "olive";
   variant?: EventVariant;
   effect?: "snow" | "confetti";
   opening?: boolean;

@@ -3,10 +3,12 @@
 import Image from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CakeSlice, Church, GraduationCap, Wheat, Sparkles, Snowflake, TreePine, MapPin, CalendarDays, Clock, ArrowDown, MessageCircle, X } from "lucide-react";
+import { CakeSlice, Church, GraduationCap, Wheat, Sparkles, Snowflake, TreePine, MapPin, ExternalLink, CalendarDays, Clock, ArrowDown, MessageCircle, X } from "lucide-react";
 import Gallery from "@/app/components/Gallery";
 import CountDown from "@/app/components/CountDown";
 import MusicButton from "@/app/components/MusicButton";
+import { Music2, Pause } from "lucide-react";
+import musicStyles from "@/app/components/MusicButton.module.css";
 import type { EventData } from "@/app/types/EventData";
 import styles from "./BasicInvitation.module.css";
 
@@ -20,6 +22,8 @@ const themes = {
 
 export default function BasicInvitation({ data }: { data: EventData }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const openingAudio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
   const [opened, setOpened] = useState(!data.design?.opening);
   const reducedMotion = useReducedMotion();
   const theme = themes[data.tipo as keyof typeof themes];
@@ -37,13 +41,28 @@ export default function BasicInvitation({ data }: { data: EventData }) {
   const countdownData = { ...data, event: { ...data.event, partyHour: data.event.ceremonyHour || data.event.partyHour } };
   const snowEffect = data.design?.effect === "snow";
   const confettiEffect = data.design?.effect === "confetti";
+  const oliveTheme = data.design?.motif === "olive";
+
+  function playMusic() {
+    void openingAudio.current?.play().catch(() => setPlaying(false));
+  }
+
+  function openInvitation() {
+    // Start synchronously from the click so mobile browsers allow sound.
+    playMusic();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setOpened(true);
+  }
 
   return (
     <>
+      {data.design?.opening && data.media.music && <audio ref={openingAudio}
+        src={data.media.music} preload="none" loop
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setPlaying(false)} />}
       <AnimatePresence>
         {!opened && data.design?.opening && (
           <motion.section
-            className={styles.opening}
+            className={`${styles.opening} ${oliveTheme ? styles.oliveOpening : ""}`}
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, scale: reducedMotion ? 1 : 1.02 }}
             transition={{ duration: reducedMotion ? 0 : 0.65 }}
@@ -71,7 +90,7 @@ export default function BasicInvitation({ data }: { data: EventData }) {
               <p>Un regalo del cielo</p>
               <h1>{data.event.name}</h1>
               <span>Mi bautizo · {data.event.date}</span>
-              <button type="button" onClick={() => setOpened(true)}>
+              <button type="button" onClick={openInvitation}>
                 Abrir invitación <Sparkles size={16} aria-hidden="true" />
               </button>
             </motion.div>
@@ -79,12 +98,19 @@ export default function BasicInvitation({ data }: { data: EventData }) {
         )}
       </AnimatePresence>
 
-    <main inert={!opened} className={`${styles.page} ${!opened ? styles.pageLocked : ""} ${styles[data.tipo]} ${snowEffect ? styles.snowTheme : ""} ${confettiEffect ? styles.confettiTheme : ""}`} style={{
+    <main inert={!opened} className={`${styles.page} ${!opened ? styles.pageLocked : ""} ${styles[data.tipo]} ${oliveTheme ? styles.oliveTheme : ""} ${snowEffect ? styles.snowTheme : ""} ${confettiEffect ? styles.confettiTheme : ""}`} style={{
       "--ink": data.design?.colors?.primary || "#826534",
       "--paper": data.design?.colors?.background || "#faf5e9",
       "--accent": data.design?.colors?.accent || "#c6a55b",
     } as CSSProperties}>
-      {data.media.music && <MusicButton src={data.media.music} color={data.design?.colors?.primary} backgroundColor={data.design?.colors?.background} />}
+      {data.media.music && (data.design?.opening ? opened && <button
+        type="button" className={musicStyles.button}
+        style={{ "--music-color": data.design?.colors?.primary || "#826534", "--music-background": data.design?.colors?.background || "#faf5e9" } as CSSProperties}
+        aria-label={playing ? "Pausar música" : "Reproducir música"}
+        title={playing ? "Pausar música" : "Reproducir música"}
+        onClick={() => { if (openingAudio.current?.paused) playMusic(); else openingAudio.current?.pause(); }}>
+        {playing ? <Pause size={18} aria-hidden="true" /> : <Music2 size={19} aria-hidden="true" />}
+      </button> : <MusicButton src={data.media.music} color={data.design?.colors?.primary} backgroundColor={data.design?.colors?.background} />)}
       {snowEffect && (
         <div className={styles.snowfall} aria-hidden="true">
           {Array.from({ length: 28 }, (_, index) => (
@@ -142,7 +168,16 @@ export default function BasicInvitation({ data }: { data: EventData }) {
         <span className={styles.flourish} aria-hidden="true">✦</span>
         <p className={styles.eyebrow}>Estás invitado</p>
         <h2>Los momentos más bonitos<br /><em>se comparten</em></h2>
-        <p className={styles.phrase}>{data.event.phrase}</p>
+        {oliveTheme ? (
+          <div className={styles.blessing}>
+            <Image className={styles.carouselHorse} src="/pictures/christening/freddy-karel/carousel-horse.png" alt="" width={1333} height={1180} sizes="240px" />
+            <blockquote className={styles.blessingText}>
+              <span className={styles.quoteMark} aria-hidden="true">“</span>
+              {data.event.phrase?.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              <span className={`${styles.quoteMark} ${styles.quoteClose}`} aria-hidden="true">”</span>
+            </blockquote>
+          </div>
+        ) : <p className={styles.phrase}>{data.event.phrase}</p>}
         {snowEffect && (
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.96 }}
@@ -187,11 +222,11 @@ export default function BasicInvitation({ data }: { data: EventData }) {
         <h2>Mi familia</h2>
         {data.family.parents && <div className={styles.familyGroup}>
           <h3>Con la bendición de mis padres</h3>
-          <p>{data.family.parents.mother}<span>&</span>{data.family.parents.father}</p>
+          <p>{oliveTheme ? data.family.parents.father : data.family.parents.mother}<span>&</span>{oliveTheme ? data.family.parents.mother : data.family.parents.father}</p>
         </div>}
         {data.family.godparents && <div className={styles.familyGroup}>
           <h3>Con el cariño de mis padrinos</h3>
-          <p>{data.family.godparents.woman}<span>&</span>{data.family.godparents.man}</p>
+          <p>{oliveTheme ? data.family.godparents.man : data.family.godparents.woman}<span>&</span>{oliveTheme ? data.family.godparents.woman : data.family.godparents.man}</p>
         </div>}
       </motion.section>}
 
@@ -205,12 +240,18 @@ export default function BasicInvitation({ data }: { data: EventData }) {
             <Church size={30} strokeWidth={1.3} aria-hidden="true" />
             <h3>Ceremonia religiosa</h3><p>{data.location.church}</p>
             <p className={styles.hour}><Clock size={15} aria-hidden="true" />{data.event.ceremonyHour}</p>
+            {data.location.churchMapUrl && <a className={`${styles.outlineButton} ${oliveTheme ? styles.locationButton : ""}`} href={data.location.churchMapUrl} target="_blank" rel="noopener noreferrer" aria-label="Ver ubicación de la ceremonia religiosa"><ExternalLink size={18} aria-hidden="true" />{oliveTheme ? "Ver ubicación" : "Ver ubicación de la ceremonia"}</a>}
           </div>}
           {(data.location.reception || data.location.place) && <div className={styles.venue}>
             <MapPin size={30} strokeWidth={1.3} aria-hidden="true" />
             <h3>{data.location.church ? "Recepción" : "La celebración"}</h3>
             <p>{data.location.reception || data.location.place}</p>
+            {data.location.receptionDirections && <div className={styles.venueDirections}>
+              <strong>Referencia para llegar</strong>
+              <p>{data.location.receptionDirections}</p>
+            </div>}
             <p className={styles.hour}><Clock size={15} aria-hidden="true" />{data.event.partyHour}</p>
+            {data.location.receptionMapUrl && <a className={`${styles.outlineButton} ${oliveTheme ? styles.locationButton : ""}`} href={data.location.receptionMapUrl} target="_blank" rel="noopener noreferrer" aria-label="Ver ubicación de la recepción"><ExternalLink size={18} aria-hidden="true" />{oliveTheme ? "Ver ubicación" : "Ver ubicación de la recepción"}</a>}
           </div>}
         </div>
         {data.location.mapUrl && <a className={styles.outlineButton} href={data.location.mapUrl} target="_blank" rel="noopener noreferrer"><MapPin size={16} aria-hidden="true" />{data.location.church ? "Ver ubicación de la recepción" : "Ver ubicación"}</a>}
