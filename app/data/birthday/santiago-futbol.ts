@@ -21,6 +21,7 @@ const santiagoFutbol: EventData = {
     dressCode: "",
   },
   media: {
+    music: "/music/en-mi-corazon-estaras.mp3",
     coverImage: "/pictures/birthday/santiago-futbol/football.svg",
     gallery: [],
   },
@@ -29,7 +30,7 @@ const santiagoFutbol: EventData = {
     receptionMapUrl: "https://www.google.com/maps?q=19.432608,-99.133209&z=15",
     mapUrl: "https://www.google.com/maps?q=19.432608,-99.133209&z=15&output=embed",
   },
-  contact: { phone: "520000000000" },
+  contact: { phone: "" },
   family: {
     parents: { mother: "Daniela Ruiz", father: "Mauricio León" },
   },

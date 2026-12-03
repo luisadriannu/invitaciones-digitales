@@ -12,7 +12,7 @@ const mateo: EventData = {
   event: {
     timeZone: "America/Mexico_City",
     name: "Eduardo Torres",
-    date: "22 Noviembre 2026",
+    date: "22 Noviembre 2027",
     ceremonyHour: "5:00 PM",
     partyHour: "5:00 PM",
     dressCode: "Verde olivo, naranja y amarillo",

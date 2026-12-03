@@ -13,6 +13,7 @@ import {
   Wheat,
   X,
 } from "lucide-react";
+import { getEventDate } from "@/app/lib/eventTime";
 import Gallery from "@/app/components/Gallery";
 import CountDown from "@/app/components/CountDown";
 import type { EventData } from "@/app/types/EventData";
@@ -78,13 +79,16 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
     },
   };
   const birthday = data.companionBirthday;
+  const [day, month, year] = data.event.date.split(" ");
+  const weekday = getEventDate(data.event).toLocaleDateString("es-MX", { weekday: "long", timeZone: data.event.timeZone });
+  const hosts = [data.event.name, birthday?.name].filter(Boolean).join(" & ");
   const reveal = {
     initial: { opacity: 1, y: reduced ? 0 : 24 },
     whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, amount: 0.12 },
     transition: { duration: reduced ? 0 : 0.7 },
   };
-  const whatsapp = `https://wa.me/${data.contact.phone}?text=${encodeURIComponent("¡Hola! Quiero confirmar mi asistencia a la Primera Comunión de Sofía y al cumpleaños de Adán, el 21 de Noviembre 2026.")}`;
+  const whatsapp = `https://wa.me/${data.contact.phone}?text=${encodeURIComponent("¡Hola! Quiero confirmar mi asistencia a la celebración de " + hosts + " el " + data.event.date + ".")}`;
   const playMusic = () => {
     setMusicError(false);
     void audio.current?.play().catch(() => setMusicError(true));
@@ -211,13 +215,13 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
       <header className={s.opening}>
         <div className={s.coverHeading}>
           <span>Mi Primera Comunión</span>
-          <span>21 · 11 · 2026</span>
+          <span>{data.event.date}</span>
         </div>
         <div className={`${s.coverPhotos} ${s.communionCover}`}>
           <div className={`${s.coverPanel} ${s.sofiaPanel}`}>
             <Image
               src={data.media.coverImage}
-              alt="Sofía con un ramo de flores"
+              alt=""
               fill
               preload
               sizes="(max-width: 760px) 100vw, 760px"
@@ -246,23 +250,22 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
         </div>
         <div className={s.coverInvitation}>
           <div className={s.monogram} aria-hidden="true">
-            S
+            {data.event.name[0]}
           </div>
           <p className={s.eyebrow}>Mi Primera Comunión</p>
-          <h1>Sofía Dariel</h1>
-          <p className={s.coverSurname}>López Mateos</p>
+          <h1>{data.event.name}</h1>
           <p>
             Con mucha fe y alegría recibiré a Jesús.
             <br />
             Me encantará compartir este día contigo.
           </p>
           <div className={s.date}>
-            <span>SÁBADO</span>
-            <strong>21</strong>
+            <span>{weekday.toUpperCase()}</span>
+            <strong>{day}</strong>
             <span>
-              NOVIEMBRE
+              {month.toUpperCase()}
               <br />
-              2026
+              {year}
             </span>
           </div>
           <a href="#sofia" className={s.discover}>
@@ -301,12 +304,11 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
             </svg>
           </div>
           <p className={s.eyebrow}>Mi Primera Comunión</p>
-          <h2 id="sofia-title">Sofía Dariel</h2>
-          <p className={s.surname}>López Mateos</p>
+          <h2 id="sofia-title">{data.event.name}</h2>
           <div className={s.communionPortrait}>
             <Image
-              src="/pictures/duo/sofia-y-adan-2.webp"
-              alt="Sofía saltando feliz en la playa"
+              src={data.media.coverImage}
+              alt=""
               fill
               sizes="(max-width: 600px) 72vw, 340px"
             />
@@ -343,14 +345,16 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
           <p className={s.eyebrow}>La misa</p>
           <h3>{data.location.church}</h3>
           <p className={s.time}>{data.event.ceremonyHour}</p>
-          <a
-            className={s.button}
-            href={data.location.churchMapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MapPin size={17} /> Cómo llegar a la parroquia
-          </a>
+          {data.location.churchMapUrl && (
+            <a
+              className={s.button}
+              href={data.location.churchMapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MapPin size={17} /> Cómo llegar a la parroquia
+            </a>
+          )}
         </motion.div>
       </section>
 
@@ -395,7 +399,7 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
               <h3>
                 la aventura
                 <br />
-                de <em>Adán</em>
+                de <em>{birthday.name}</em>
               </h3>
               <span>Un cumpleaños de proporciones jurásicas</span>
             </motion.div>
@@ -420,12 +424,12 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
             <p className={s.expedition}>La aventura continúa</p>
             <div className={s.explorerPortrait}>
               <Image
-                src="/pictures/duo/sofia-y-adan-7.webp"
-                alt="Adán, el festejado de esta aventura"
+                src={birthday.image}
+                alt=""
                 fill
                 sizes="220px"
               />
-              <span aria-hidden="true">6</span>
+              <span aria-hidden="true">{birthday.age}</span>
             </div>
             <p className={s.eyebrow}>Mi cumpleaños</p>
             <h2 id="adan-title">{birthday.name}</h2>
@@ -470,29 +474,29 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
             <h3>¡La aventura de crecer!</h3>
             <div className={s.adventurePhoto}>
               <Image
-                src="/pictures/duo/sofia-y-adan-8.webp"
-                alt="Un recuerdo de Adán cuando era más pequeño"
+                src="/pictures/birthday/vicente/fondo-dinosaurio.webp"
+                alt=""
                 fill
                 sizes="(max-width: 600px) 72vw, 330px"
               />
               <span>Recuerdos de mi aventura</span>
             </div>
             <p>
-              Seis años de sonrisas, descubrimientos y momentos que se quedan en
+              {birthday.age} años de sonrisas, descubrimientos y momentos que se quedan en
               el corazón. Hoy quiero sumar uno más contigo.
             </p>
           </motion.div>
           <motion.div {...reveal} className={s.expeditionTicket}>
             <p className={s.eyebrow}>Tu próxima expedición</p>
-            <h3>Destino: ¡mis 6 años!</h3>
+            <h3>Destino: ¡mis {birthday.age} años!</h3>
             <p>
               Prepara tu espíritu aventurero y acompáñame a celebrar un
               cumpleaños lleno de grandes rugidos.
             </p>
             <div className={s.ticketDate}>
-              <span>NOVIEMBRE</span>
-              <strong>21</strong>
-              <span>2026</span>
+              <span>{month.toUpperCase()}</span>
+              <strong>{day}</strong>
+              <span>{year}</span>
             </div>
             <p className={s.dinoDate}>
               Nos vemos en {data.location.reception}
@@ -530,7 +534,7 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
           <CountDown data={countdownData} />
         </motion.div>
         <motion.div {...reveal}>
-          <p className={s.eyebrow}>Sofía & Adán</p>
+          <p className={s.eyebrow}>{hosts}</p>
           <h2 id="celebracion-title">
             Una celebración
             <br />
@@ -546,14 +550,16 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
             <h3>{data.location.reception}</h3>
             <p className={s.time}>{data.event.partyHour}</p>
             <p>{data.event.date}</p>
-            <a
-              className={s.button}
-              href={data.location.receptionMapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MapPin size={17} /> Cómo llegar a la terraza
-            </a>
+            {data.location.receptionMapUrl && (
+              <a
+                className={s.button}
+                href={data.location.receptionMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MapPin size={17} /> Cómo llegar a la terraza
+              </a>
+            )}
           </div>
           <div className={s.note}>
             <p>{data.event.dressCode}</p>
@@ -592,7 +598,7 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
         </motion.div>
         <footer className={s.footer}>
           <span>Con mucho cariño</span>
-          <p>Sofía & Adán</p>
+          <p>{hosts}</p>
           <span>¡Te esperamos!</span>
         </footer>
       </section>
@@ -614,19 +620,13 @@ export default function BasicDualInvitation({ data }: { data: EventData }) {
           </button>
           <MessageCircle size={30} strokeWidth={1.2} aria-hidden="true" />
           <h2 id="confirmation-title">Confirmar asistencia</h2>
-          <p>
-            Nos encantará compartir este día contigo. Envía tu confirmación por
-            WhatsApp para acompañar a Sofía y Adán.
-          </p>
-          <a
-            className={s.button}
-            href={whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => dialog.current?.close()}
-          >
-            Confirmar por WhatsApp
-          </a>
+          {data.contact.phone ? (
+            <a className={s.button} href={whatsapp} target="_blank" rel="noopener noreferrer">
+              Confirmar por WhatsApp
+            </a>
+          ) : (
+            <p>Esta invitación es de muestra. Las confirmaciones están desactivadas.</p>
+          )}
         </div>
       </dialog>
       </main>

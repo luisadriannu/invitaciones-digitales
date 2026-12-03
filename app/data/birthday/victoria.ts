@@ -13,7 +13,7 @@ const victoria: EventData = {
   event: {
     timeZone: "America/Mexico_City",
     name: "Victoria",
-    date: "28 Noviembre 2026",
+    date: "28 Noviembre 2027",
     // ceremonyHour: "11:00 AM",
     partyHour: "4:30 PM",
     dressCode: "Casual",

@@ -326,17 +326,16 @@ export default function BirthdayFootball({ data }: { data: EventData }) {
                 ¡Te esperamos con mucho cariño para celebrar los {data.event.age} años de {data.event.name}!
                 El mejor gol del día será compartirlo contigo.
               </p>
-              <a
-                className={styles.button}
-                href={confirmation}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <MessageCircle size={19} /> Confirmar asistencia
-              </a>
-              <p className={styles.whatsappNote}>
-                Por WhatsApp · {parentNames}
-              </p>
+              {data.contact.phone ? (
+                <>
+                  <a className={styles.button} href={confirmation} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle size={19} /> Confirmar asistencia
+                  </a>
+                  <p className={styles.whatsappNote}>Por WhatsApp · {parentNames}</p>
+                </>
+              ) : (
+                <p className={styles.whatsappNote}>Esta invitación es de muestra. Las confirmaciones están desactivadas.</p>
+              )}
             </motion.section>
             <footer className={styles.footer}>
               <Trophy size={24} aria-hidden="true" />

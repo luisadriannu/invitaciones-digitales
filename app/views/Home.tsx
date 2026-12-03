@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { basicSamples } from "@/app/data/basic";
-import { ArrowDown, ArrowUpRight, Gift, Mail } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Gift, Mail, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Variants } from "motion/react";
 import { flashEvents } from "@/app/flash/data";
 import flashStyles from "@/app/flash/flash.module.css";
@@ -93,6 +93,8 @@ const stagger: Variants = {
   },
 };
 
+const PROMOTION_STORAGE_KEY = "monarque-premium-basic-promo-2026-dismissed";
+
 export default function Home({
   samplePlans,
 }: {
@@ -102,7 +104,63 @@ export default function Home({
   const [plan, setPlan] = useState<"todos" | "basic" | "premium" | "flash">(
     "todos",
   );
+  const [showPromotion, setShowPromotion] = useState(false);
+  const promotionCloseRef = useRef<HTMLButtonElement>(null);
+
+  const dismissPromotion = useCallback(() => {
+    setShowPromotion(false);
+    try {
+      window.localStorage.setItem(PROMOTION_STORAGE_KEY, "true");
+    } catch {
+      // The modal can still close when browser storage is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(PROMOTION_STORAGE_KEY) === "true") return;
+    } catch {
+      // Show the promotion when browser storage is unavailable.
+    }
+
+    const frame = requestAnimationFrame(() => {
+      setShowPromotion(true);
+      requestAnimationFrame(() => promotionCloseRef.current?.focus());
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    if (!showPromotion) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") dismissPromotion();
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [dismissPromotion, showPromotion]);
+
   const samples = [
+    {
+      category: "Boda",
+      title: "Boda de León y Clara",
+      image: "/pictures/wedding/azure/blue-floral.webp",
+      href: "/boda/leon-y-clara",
+    },
+    {
+      category: "Primera Comunión",
+      title: "Comunión y cumpleaños · Inés y Bruno",
+      image: "/pictures/duo/aventura-jurasica.webp",
+      href: "/primeracomunion/ines-y-bruno",
+    },
     ...basicSamples.map((sample) => ({
       category: sample.category,
       title: sample.title,
@@ -240,44 +298,108 @@ export default function Home({
 
   return (
     <>
+      <AnimatePresence>
+        {showPromotion && (
+          <motion.div
+            className={styles.promotionBackdrop}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <motion.section
+              className={`${styles.promotion} ${styles.promotionModalCard}`}
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              transition={{ duration: 0.35 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="promotion-title"
+            >
+              <button
+                ref={promotionCloseRef}
+                type="button"
+                className={styles.promotionClose}
+                onClick={dismissPromotion}
+                aria-label="Cerrar promoción"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+              <div className={styles.promotionGlow} aria-hidden="true" />
+              <span className={styles.promotionSparkle} aria-hidden="true">
+                ✦
+              </span>
+              <div className={styles.promotionIcon} aria-hidden="true">
+                <Gift size={27} strokeWidth={1.25} />
+              </div>
+              <div className={styles.promotionCopy}>
+                <p>Promoción especial · Cupos limitados</p>
+                <h2 id="promotion-title">
+                  Invitación Premium
+                  <em>+ Básica gratis</em>
+                </h2>
+                <div className={styles.promotionPrice}>
+                  <span>Todo por</span>
+                  <strong>$550</strong>
+                  <small>MXN</small>
+                </div>
+                <a
+                  href={`https://wa.me/522206283499?text=${promotionMessage}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Quiero la promoción
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+                <small className={styles.promotionTerms}>
+                  Válida del 17 de noviembre al 7 de diciembre de 2026
+                </small>
+              </div>
+              <Sparkles className={styles.promotionStars} aria-hidden="true" />
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <main className="min-h-screen bg-[#FAF8F4] relative overflow-hidden">
-      {/* Glow dorado */}
-      <div
-        className="
+        {/* Glow dorado */}
+        <div
+          className="
           absolute
           inset-0
           pointer-events-none
           opacity-40
           bg-[radial-gradient(circle_at_top,#D4AF3730,transparent_55%)]
         "
-      />
+        />
 
-      <div className="max-w-7xl mx-auto px-6 py-10 sm:py-16 relative z-10">
-        {/* HERO */}
-        <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={stagger}
-          className={`${styles.hero} text-center mb-20`}
-        >
-          <BotanicalSprig className={styles.leftBranch} />
-          <BotanicalSprig className={styles.rightBranch} />
-          <div className={styles.sparkles} aria-hidden="true">
-            <span>✦</span>
-            <span>✦</span>
-            <span>✧</span>
-            <span>✦</span>
-          </div>
-          <motion.div
-            variants={fadeUp}
-            className={styles.seal}
-            aria-hidden="true"
+        <div className="max-w-7xl mx-auto px-6 py-10 sm:py-16 relative z-10">
+          {/* HERO */}
+          <motion.section
+            initial="hidden"
+            animate="visible"
+            variants={stagger}
+            className={`${styles.hero} text-center mb-20`}
           >
-            <Mail size={25} strokeWidth={1.1} />
-          </motion.div>
-          <motion.span
-            variants={fadeUp}
-            className="
+            <BotanicalSprig className={styles.leftBranch} />
+            <BotanicalSprig className={styles.rightBranch} />
+            <div className={styles.sparkles} aria-hidden="true">
+              <span>✦</span>
+              <span>✦</span>
+              <span>✧</span>
+              <span>✦</span>
+            </div>
+            <motion.div
+              variants={fadeUp}
+              className={styles.seal}
+              aria-hidden="true"
+            >
+              <Mail size={25} strokeWidth={1.1} />
+            </motion.div>
+            <motion.span
+              variants={fadeUp}
+              className="
               block
               uppercase
               tracking-[0.35em] sm:tracking-[0.6em]
@@ -285,27 +407,27 @@ export default function Home({
               text-[#B8860B]
               mb-6
             "
-          >
-            - Monarque - <br />{" "}
-            <span className="pt-2">Invitaciones Digitales</span>
-          </motion.span>
+            >
+              - Monarque - <br />{" "}
+              <span className="pt-2">Invitaciones Digitales</span>
+            </motion.span>
 
-          <br />
+            <br />
 
-          <motion.h1
-            variants={fadeUp}
-            className="
+            <motion.h1
+              variants={fadeUp}
+              className="
               text-[clamp(2rem,9vw,3rem)]
               md:text-7xl
               font-light    text-[#2B2927]
               leading-[1.15]
               mb-8
             "
-          >
-            Tu evento merece
-            <span className="block">una invitación</span>
-            <span
-              className="
+            >
+              Tu evento merece
+              <span className="block">una invitación</span>
+              <span
+                className="
                 block
                 font-serif
                 italic
@@ -313,20 +435,20 @@ export default function Home({
                 text-[1.15em]
                 mt-1
               "
-            >
-              Inolvidable.
-            </span>
-          </motion.h1>
+              >
+                Inolvidable.
+              </span>
+            </motion.h1>
 
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{
-              delay: 0.5,
-              duration: 0.8,
-              ease: "easeOut",
-            }}
-            className="
+            <motion.div
+              initial={{ opacity: 0, scaleX: 0 }}
+              animate={{ opacity: 1, scaleX: 1 }}
+              transition={{
+                delay: 0.5,
+                duration: 0.8,
+                ease: "easeOut",
+              }}
+              className="
               flex
               items-center
               justify-center
@@ -335,31 +457,31 @@ export default function Home({
               mb-8
               origin-center
             "
-          >
-            {/* Línea izquierda */}
-            <div
-              className="
+            >
+              {/* Línea izquierda */}
+              <div
+                className="
                 w-10 sm:w-14
                 h-px
                 bg-gradient-to-r
                 from-transparent
                 to-[#D4AF37]
               "
-            />
+              />
 
-            {/* Ornamento central */}
-            <div className="relative flex items-center justify-center">
-              <span
-                className="
+              {/* Ornamento central */}
+              <div className="relative flex items-center justify-center">
+                <span
+                  className="
                   absolute
                   w-5 h-5
                   rounded-full
                   bg-[#D4AF37]/10
                   blur-[2px]
                 "
-              />
-              <span
-                className="
+                />
+                <span
+                  className="
         relative
         w-2 h-2
         rotate-45
@@ -367,24 +489,24 @@ export default function Home({
         border-[#D4AF37]
         bg-[#FAF7EF]
       "
-              />
-            </div>
+                />
+              </div>
 
-            {/* Línea derecha */}
-            <div
-              className="
+              {/* Línea derecha */}
+              <div
+                className="
       w-10 sm:w-14
       h-px
       bg-gradient-to-l
       from-transparent
       to-[#D4AF37]
     "
-            />
-          </motion.div>
+              />
+            </motion.div>
 
-          <motion.p
-            variants={fadeUp}
-            className="
+            <motion.p
+              variants={fadeUp}
+              className="
             
               text-[#6A635C]
               text-lg
@@ -392,101 +514,102 @@ export default function Home({
               mx-auto
               leading-relaxed
             "
-          >
-            Sorprende desde el primer mensaje con una invitación digital
-            diseñada especialmente para tu celebración.
-          </motion.p>
-          <motion.a
-            variants={fadeUp}
-            href="#muestras"
-            className={styles.explore}
-          >
-            Descubre las invitaciones <ArrowDown size={15} aria-hidden="true" />
-          </motion.a>
-        </motion.section>
+            >
+              Sorprende desde el primer mensaje con una invitación digital
+              diseñada especialmente para tu celebración.
+            </motion.p>
+            <motion.a
+              variants={fadeUp}
+              href="#muestras"
+              className={styles.explore}
+            >
+              Descubre las invitaciones{" "}
+              <ArrowDown size={15} aria-hidden="true" />
+            </motion.a>
+          </motion.section>
 
-        <motion.section
-          className={`${styles.promotion} ${styles.promotionInlineCard}`}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65 }}
-          aria-labelledby="promotion-inline-title"
-        >
-          <div className={styles.promotionGlow} aria-hidden="true" />
-          <div className={styles.promotionIcon} aria-hidden="true">
-            <Gift size={27} strokeWidth={1.25} />
-          </div>
-          <div className={styles.promotionCopy}>
-            <p>Promoción por tiempo limitado</p>
-            <h2 id="promotion-inline-title">
-              Invitación Premium
-              <em>+ Básica gratis</em>
-            </h2>
-            <div className={styles.promotionInlineFooter}>
-              <div className={styles.promotionPrice}>
-                <strong>$550</strong>
-                <small>MXN</small>
-              </div>
-              <a
-                href={`https://wa.me/522206283499?text=${promotionMessage}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Quiero la promoción
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
+          <motion.section
+            className={`${styles.promotion} ${styles.promotionInlineCard}`}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.65 }}
+            aria-labelledby="promotion-inline-title"
+          >
+            <div className={styles.promotionGlow} aria-hidden="true" />
+            <div className={styles.promotionIcon} aria-hidden="true">
+              <Gift size={27} strokeWidth={1.25} />
             </div>
-            <small className={styles.promotionTerms}>
-              Válida del 17 de noviembre al 7 de diciembre de 2026
-            </small>
-          </div>
-        </motion.section>
+            <div className={styles.promotionCopy}>
+              <p>Promoción por tiempo limitado</p>
+              <h2 id="promotion-inline-title">
+                Invitación Premium
+                <em>+ Básica gratis</em>
+              </h2>
+              <div className={styles.promotionInlineFooter}>
+                <div className={styles.promotionPrice}>
+                  <strong>$550</strong>
+                  <small>MXN</small>
+                </div>
+                <a
+                  href={`https://wa.me/522206283499?text=${promotionMessage}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Quiero la promoción
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+              </div>
+              <small className={styles.promotionTerms}>
+                Válida del 17 de noviembre al 7 de diciembre de 2026
+              </small>
+            </div>
+          </motion.section>
 
-        <br />
+          <br />
 
-        {/* GALERÍA */}
-        <section id="muestras" className="scroll-mt-8">
-          <div className="flex items-center justify-center gap-6 mb-12">
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: 80 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="h-px bg-[#D4AF37]/40"
-            />
+          {/* GALERÍA */}
+          <section id="muestras" className="scroll-mt-8">
+            <div className="flex items-center justify-center gap-6 mb-12">
+              <motion.div
+                initial={{ width: 0 }}
+                whileInView={{ width: 80 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+                className="h-px bg-[#D4AF37]/40"
+              />
 
-            <motion.h2
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="
+              <motion.h2
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="
               text-[#2B2927]
                 text-3xl
                 md:text-5xl
                 font-light
                 whitespace-nowrap
               "
-            >
-              Muestras
-            </motion.h2>
+              >
+                Muestras
+              </motion.h2>
 
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: 80 }}
+              <motion.div
+                initial={{ width: 0 }}
+                whileInView={{ width: 80 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+                className="h-px bg-[#D4AF37]/40"
+              />
+            </div>
+
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="h-px bg-[#D4AF37]/40"
-            />
-          </div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="
               text-center
               text-[#6A635C]
               text-sm
@@ -499,83 +622,83 @@ export default function Home({
               gap-2
               underline
             "
-          >
-            Toca cualquiera de las muestras para abrir la invitación
-          </motion.p>
+            >
+              Toca cualquiera de las muestras para abrir la invitación
+            </motion.p>
 
-          <div className="mx-auto mb-10 max-w-sm">
-            <label
-              htmlFor="event-category"
-              className="mb-2 block text-sm font-medium text-[#6A635C]"
-            >
-              Selecciona el tipo de evento
-            </label>
-            <select
-              id="event-category"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-              className="w-full rounded-xl border border-[#D4AF37]/40 bg-white px-4 py-3 text-[#2B2927] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
-            >
-              <option value="Todas">Todas las categorías</option>
-              {eventCategories.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-
-            <label
-              htmlFor="event-plan"
-              className="mb-2 mt-6 block text-sm font-medium text-[#6A635C]"
-            >
-              Selecciona el tipo de plan
-            </label>
-            <select
-              id="event-plan"
-              value={plan}
-              onChange={(event) => setPlan(event.target.value as typeof plan)}
-              className="w-full rounded-xl border border-[#D4AF37]/40 bg-white px-4 py-3 text-[#2B2927] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
-            >
-              <option value="todos">Todos los planes</option>
-              <option value="premium">Premium</option>
-              <option value="basic">Básico</option>
-              <option value="flash">Flash</option>
-            </select>
-            <p
-              role="status"
-              className="mt-3 text-center text-xs text-[#6A635C]"
-            >
-              {resultCount}{" "}
-              {resultCount === 1
-                ? "invitación disponible"
-                : "invitaciones disponibles"}
-            </p>
-          </div>
-
-          <motion.div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-            {filteredSamples.map((sample) => (
-              <motion.div
-                key={sample.href}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "0px 0px 80px 0px" }}
-                whileHover={{
-                  y: -6,
-                }}
+            <div className="mx-auto mb-10 max-w-sm">
+              <label
+                htmlFor="event-category"
+                className="mb-2 block text-sm font-medium text-[#6A635C]"
               >
-                <Link
-                  href={sample.href}
-                  prefetch={false}
-                  aria-label={`Ver invitación: ${sample.title}`}
-                  className="
+                Selecciona el tipo de evento
+              </label>
+              <select
+                id="event-category"
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+                className="w-full rounded-xl border border-[#D4AF37]/40 bg-white px-4 py-3 text-[#2B2927] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
+              >
+                <option value="Todas">Todas las categorías</option>
+                {eventCategories.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+
+              <label
+                htmlFor="event-plan"
+                className="mb-2 mt-6 block text-sm font-medium text-[#6A635C]"
+              >
+                Selecciona el tipo de plan
+              </label>
+              <select
+                id="event-plan"
+                value={plan}
+                onChange={(event) => setPlan(event.target.value as typeof plan)}
+                className="w-full rounded-xl border border-[#D4AF37]/40 bg-white px-4 py-3 text-[#2B2927] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8860B]"
+              >
+                <option value="todos">Todos los planes</option>
+                <option value="premium">Premium</option>
+                <option value="basic">Básico</option>
+                <option value="flash">Flash</option>
+              </select>
+              <p
+                role="status"
+                className="mt-3 text-center text-xs text-[#6A635C]"
+              >
+                {resultCount}{" "}
+                {resultCount === 1
+                  ? "invitación disponible"
+                  : "invitaciones disponibles"}
+              </p>
+            </div>
+
+            <motion.div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+              {filteredSamples.map((sample) => (
+                <motion.div
+                  key={sample.href}
+                  variants={fadeUp}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: "0px 0px 80px 0px" }}
+                  whileHover={{
+                    y: -6,
+                  }}
+                >
+                  <Link
+                    href={sample.href}
+                    prefetch={false}
+                    aria-label={`Ver invitación: ${sample.title}`}
+                    className="
                     group
                     block
                     rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8860B]
                   "
-                >
-                  <div
-                    className="
+                  >
+                    <div
+                      className="
                       relative
                       overflow-hidden
                       aspect-3/4
@@ -583,185 +706,185 @@ export default function Home({
                       bg-[#F2ECE4]
                       rounded-xl
                     "
-                  >
-                    <Image
-                      src={sample.image}
-                      alt={sample.title}
-                      fill
-                      sizes="(max-width: 767px) calc((100vw - 72px) / 2), (max-width: 1279px) calc((100vw - 96px) / 3), 395px"
-                      className="
+                    >
+                      <Image
+                        src={sample.image}
+                        alt={sample.title}
+                        fill
+                        sizes="(max-width: 767px) calc((100vw - 72px) / 2), (max-width: 1279px) calc((100vw - 96px) / 3), 395px"
+                        className="
                         object-cover
                         transition-all
                         duration-700
                         ease-out
                         group-hover:scale-110
                       "
-                    />
-                    <span className={styles.cardFrame} aria-hidden="true" />
-                    {sample.thumbnailName && (
-                      <span
-                        className={styles.cardPersonalName}
-                        aria-hidden="true"
-                      >
-                        {sample.thumbnailName}
-                      </span>
-                    )}
-                    {samplePlans[sample.href] && (
-                      <InvitationPlanBanner plan={samplePlans[sample.href]} />
-                    )}
-                    <InvitationCardAction />
-                  </div>
+                      />
+                      <span className={styles.cardFrame} aria-hidden="true" />
+                      {sample.thumbnailName && (
+                        <span
+                          className={styles.cardPersonalName}
+                          aria-hidden="true"
+                        >
+                          {sample.thumbnailName}
+                        </span>
+                      )}
+                      {samplePlans[sample.href] && (
+                        <InvitationPlanBanner plan={samplePlans[sample.href]} />
+                      )}
+                      <InvitationCardAction />
+                    </div>
 
-                  <div className="text-center">
-                    <p
-                      className="
+                    <div className="text-center">
+                      <p
+                        className="
                           uppercase
                           tracking-[0.25em]
                           text-[12px]
                           text-[#B8860B]
                           mb-1
                         "
-                    >
-                      Invitación
-                    </p>
+                      >
+                        Invitación
+                      </p>
 
-                    <h3
-                      className="
+                      <h3
+                        className="
                           text-[#2B2927]
                           text-lg
                           font-medium
                         "
-                    >
-                      {sample.title}
-                    </h3>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
-        </section>
-
-        {showSeasonal && (
-          <section
-            className={styles.seasonalSection}
-            aria-labelledby="seasonal-heading"
-          >
-            <div className={styles.seasonalGlow} aria-hidden="true" />
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className={styles.seasonalHeading}
-            >
-              <p>Eventos del año · Diciembre</p>
-              <h2 id="seasonal-heading">Celebraciones de temporada</h2>
-              <span>
-                Diseños especiales que se renuevan con cada época del año.
-              </span>
-            </motion.div>
-
-            <div className={styles.seasonalGrid}>
-              {seasonalSamples.map((sample, index) => (
-                <motion.article
-                  key={sample.href}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.6, delay: index * 0.08 }}
-                  className={styles.seasonalCard}
-                >
-                  <Link
-                    href={sample.href}
-                    prefetch={false}
-                    aria-label={`Ver invitación: ${sample.title}`}
-                  >
-                    <div className={styles.seasonalMedia}>
-                      <Image
-                        src={sample.image}
-                        alt={sample.title}
-                        fill
-                        sizes="(max-width: 767px) calc(100vw - 80px), 360px"
-                      />
-                      <span
-                        className={styles.seasonalShade}
-                        aria-hidden="true"
-                      />
-                      <span className={styles.seasonalMonth}>
-                        Diciembre 2026
-                      </span>
-                      <InvitationPlanBanner plan="basic" />
-                      <InvitationCardAction />
-                    </div>
-                    <div className={styles.seasonalCopy}>
-                      <h3>{sample.title}</h3>
-                      <p>{sample.subtitle}</p>
+                      >
+                        {sample.title}
+                      </h3>
                     </div>
                   </Link>
-                </motion.article>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </section>
-        )}
 
-        {showFlash && (
-          <section
-            aria-labelledby="flash-heading"
-            className={styles.flashSection}
-          >
-            <div className="text-center mb-10">
-              <div className="w-20 h-px bg-[#D4AF37]/40 mx-auto mb-6" />
-              <h2
-                id="flash-heading"
-                className="text-3xl md:text-5xl font-light text-[#2B2927]"
-              >
-                Invitaciones Flash
-              </h2>
-              <p className="mt-5 text-sm md:text-base text-[#6A635C]">
-                Toda la emoción y lo esencial, en una sola vista. Elige un
-                diseño para abrir la invitación.
-              </p>
-            </div>
-
-            <nav
-              aria-label="Invitaciones Flash"
-              className={flashStyles.previews}
+          {showSeasonal && (
+            <section
+              className={styles.seasonalSection}
+              aria-labelledby="seasonal-heading"
             >
-              {Object.entries(flashEvents).map(([slug, event]) => (
-                <Link
-                  key={slug}
-                  href={`/flash/${slug}`}
-                  prefetch={false}
-                  aria-label={`Ver invitación: ${event.designLabel ?? event.title} de ${event.name}`}
-                  className={`${flashStyles.preview} ${flashStyles[event.theme]} ${event.design ? flashStyles[event.design] : ""} rounded-xl text-center group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8860B]`}
-                >
-                  <div className={flashStyles.previewPhoto}>
-                    <Image
-                      src={event.photo}
-                      alt={event.name}
-                      fill
-                      sizes="150px"
-                    />
-                  </div>
-                  <span>{event.designLabel ?? event.title}</span>
-                  <strong>{event.name.split(" ")[0]}</strong>
-                  <FlashPriceBadge />
-                </Link>
-              ))}
-            </nav>
-
-            <div className="text-center mt-8">
-              <Link
-                href="/flash"
-                className="inline-flex items-center gap-2 text-sm text-[#8A6508] underline underline-offset-4"
+              <div className={styles.seasonalGlow} aria-hidden="true" />
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className={styles.seasonalHeading}
               >
-                Ver la colección Flash
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </section>
-        )}
-      </div>
-      <HomeFooter />
+                <p>Eventos del año · Diciembre</p>
+                <h2 id="seasonal-heading">Celebraciones de temporada</h2>
+                <span>
+                  Diseños especiales que se renuevan con cada época del año.
+                </span>
+              </motion.div>
+
+              <div className={styles.seasonalGrid}>
+                {seasonalSamples.map((sample, index) => (
+                  <motion.article
+                    key={sample.href}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.6, delay: index * 0.08 }}
+                    className={styles.seasonalCard}
+                  >
+                    <Link
+                      href={sample.href}
+                      prefetch={false}
+                      aria-label={`Ver invitación: ${sample.title}`}
+                    >
+                      <div className={styles.seasonalMedia}>
+                        <Image
+                          src={sample.image}
+                          alt={sample.title}
+                          fill
+                          sizes="(max-width: 767px) calc(100vw - 80px), 360px"
+                        />
+                        <span
+                          className={styles.seasonalShade}
+                          aria-hidden="true"
+                        />
+                        <span className={styles.seasonalMonth}>
+                          Diciembre 2026
+                        </span>
+                        <InvitationPlanBanner plan="basic" />
+                        <InvitationCardAction />
+                      </div>
+                      <div className={styles.seasonalCopy}>
+                        <h3>{sample.title}</h3>
+                        <p>{sample.subtitle}</p>
+                      </div>
+                    </Link>
+                  </motion.article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {showFlash && (
+            <section
+              aria-labelledby="flash-heading"
+              className={styles.flashSection}
+            >
+              <div className="text-center mb-10">
+                <div className="w-20 h-px bg-[#D4AF37]/40 mx-auto mb-6" />
+                <h2
+                  id="flash-heading"
+                  className="text-3xl md:text-5xl font-light text-[#2B2927]"
+                >
+                  Invitaciones Flash
+                </h2>
+                <p className="mt-5 text-sm md:text-base text-[#6A635C]">
+                  Toda la emoción y lo esencial, en una sola vista. Elige un
+                  diseño para abrir la invitación.
+                </p>
+              </div>
+
+              <nav
+                aria-label="Invitaciones Flash"
+                className={flashStyles.previews}
+              >
+                {Object.entries(flashEvents).map(([slug, event]) => (
+                  <Link
+                    key={slug}
+                    href={`/flash/${slug}`}
+                    prefetch={false}
+                    aria-label={`Ver invitación: ${event.designLabel ?? event.title} de ${event.name}`}
+                    className={`${flashStyles.preview} ${flashStyles[event.theme]} ${event.design ? flashStyles[event.design] : ""} rounded-xl text-center group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8860B]`}
+                  >
+                    <div className={flashStyles.previewPhoto}>
+                      <Image
+                        src={event.photo}
+                        alt={event.name}
+                        fill
+                        sizes="150px"
+                      />
+                    </div>
+                    <span>{event.designLabel ?? event.title}</span>
+                    <strong>{event.name.split(" ")[0]}</strong>
+                    <FlashPriceBadge />
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="text-center mt-8">
+                <Link
+                  href="/flash"
+                  className="inline-flex items-center gap-2 text-sm text-[#8A6508] underline underline-offset-4"
+                >
+                  Ver la colección Flash
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </section>
+          )}
+        </div>
+        <HomeFooter />
       </main>
     </>
   );

@@ -25,7 +25,7 @@ function BotanicalSprig({ className }: { className: string }) {
   return (
     <div className={className} aria-hidden="true">
       <Image
-        src="/pictures/wedding/miguel-y-aracely/blue-floral.webp"
+        src="/pictures/wedding/azure/blue-floral.webp"
         alt=""
         width={1376}
         height={1152}
@@ -132,6 +132,7 @@ export default function WeddingAzure({ data }: { data: EventData }) {
     );
   };
   const names = data.event.name.split(" y ");
+  const [day, month, year] = data.event.date.split(" ");
   const phone = data.contact.phone.replace(/\D/g, "");
   const placeholder = !phone || /^52?0+$/.test(phone);
   const message = encodeURIComponent(
@@ -246,8 +247,8 @@ export default function WeddingAzure({ data }: { data: EventData }) {
           <BotanicalSprig className={styles.botanicalLeft} />
           <BotanicalSprig className={styles.botanicalRight} />
           <header className={styles.topline}>
-            <span>M & A</span>
-            <span>NUESTRA BODA · 2026</span>
+            <span>{names.map((name) => name[0]).join(" & ")}</span>
+            <span>NUESTRA BODA · {year}</span>
           </header>
           <div className={styles.heroFrame}>
             <span className={styles.eyebrow}>JUNTOS, PARA SIEMPRE</span>
@@ -263,9 +264,9 @@ export default function WeddingAzure({ data }: { data: EventData }) {
               La nuestra comienza un nuevo capítulo.
             </p>
             <div className={styles.date}>
-              <span>NOVIEMBRE</span>
-              <strong>28</strong>
-              <span>2026</span>
+              <span>{month.toUpperCase()}</span>
+              <strong>{day}</strong>
+              <span>{year}</span>
             </div>
             <p className={styles.place}>{data.location.reception}</p>
           </div>
@@ -358,7 +359,7 @@ export default function WeddingAzure({ data }: { data: EventData }) {
         )}
 
         <section className={styles.program}>
-          <p className={styles.eyebrow}>SÁBADO · 28 DE NOVIEMBRE</p>
+          <p className={styles.eyebrow}>{data.event.date.toUpperCase()}</p>
           <h2>
             Un día para
             <br />
@@ -396,20 +397,17 @@ export default function WeddingAzure({ data }: { data: EventData }) {
           {data.location.mapUrl && (
             <iframe
               src={data.location.mapUrl}
-              title="Ubicación de Salón El Mezquite"
+              title={"Ubicación de " + data.location.reception}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />
           )}
-          <a
-            className={styles.outlineButton}
-            href="https://www.google.com/maps/search/?api=1&query=18.3544797%2C-100.6605371"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Cómo llegar <ArrowUpRight size={17} />
-          </a>
+          {data.location.receptionMapUrl && (
+            <a className={styles.outlineButton} href={data.location.receptionMapUrl} target="_blank" rel="noopener noreferrer">
+              Cómo llegar <ArrowUpRight size={17} />
+            </a>
+          )}
         </section>
 
         {data.media.gallery.length > 0 && (
@@ -433,7 +431,7 @@ export default function WeddingAzure({ data }: { data: EventData }) {
         <section className={styles.gifts}>
           <div className={styles.giftGarland} aria-hidden="true">
             <Image
-              src="/pictures/wedding/miguel-y-aracely/horizontal-floral.webp"
+              src="/pictures/wedding/azure/horizontal-floral.webp"
               alt=""
               width={2172}
               height={724}
@@ -476,7 +474,7 @@ export default function WeddingAzure({ data }: { data: EventData }) {
               </button>
               {notice && (
                 <p role="status" className={styles.notice}>
-                  El contacto para confirmar estará disponible próximamente.
+                  Esta invitación es de muestra. Las confirmaciones están desactivadas.
                 </p>
               )}
             </>
@@ -491,9 +489,9 @@ export default function WeddingAzure({ data }: { data: EventData }) {
             </a>
           )}
           <div className={styles.signature}>
-            Miguel <span>&</span> Aracely
+            {names[0]} <span>&</span> {names[1]}
           </div>
-          <small>28 · 11 · 2026</small>
+          <small>{data.event.date}</small>
         </section>
         <footer className={styles.footer}>
           HECHO CON AMOR · PARA UN AMOR QUE PERDURA
