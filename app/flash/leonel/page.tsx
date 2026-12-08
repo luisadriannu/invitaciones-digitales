@@ -6,7 +6,12 @@ import MobileOnly from "@/app/components/MobileOnly";
 import MonarqueSignature from "@/app/components/MonarqueSignature";
 import styles from "./leonel.module.css";
 
-const illustration = "/pictures/birthday/leonel/dinosaurios.webp";
+const portrait = {
+  src: "/pictures/birthday/leonel/retrato.webp",
+  width: 384,
+  height: 432,
+  alt: "Leonel con su peto verde",
+};
 const storybook = DynaPuff({
   subsets: ["latin"],
   weight: "600",
@@ -27,7 +32,17 @@ export const metadata: Metadata = {
   title: "Leonel · Mi primer cumpleaños",
   description:
     "Acompáñame a celebrar mi primer año el 26 de diciembre de 2026.",
-  openGraph: { title: "Leonel · Mi primer cumpleaños", images: [illustration] },
+  openGraph: {
+    title: "Leonel · Mi primer cumpleaños",
+    images: [
+      {
+        url: portrait.src,
+        width: portrait.width,
+        height: portrait.height,
+        alt: portrait.alt,
+      },
+    ],
+  },
   robots: { index: false, follow: false },
 };
 
@@ -47,11 +62,8 @@ export default function LeonelBirthday() {
                   <div className={styles.portraitFrame}>
                     <Image
                       className={styles.portrait}
-                      src="/pictures/birthday/leonel/retrato.webp"
-                      width={384}
-                      height={432}
+                      {...portrait}
                       sizes="(max-width: 460px) 25vw, 115px"
-                      alt="Leonel con su peto verde"
                       preload
                     />
                     <span className={styles.dinoTracks} aria-hidden="true" />
